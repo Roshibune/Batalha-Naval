@@ -61,8 +61,8 @@ public class TelaPrincipal {
             Main.inicializaJogo();
             new JanelaPartida(
                 limiteJogadas,
-                null,
-                Main.jogador1.getNickname(),
+                Main.jogador2.getTabuleiro(),
+                "Você",
                 Main.jogador2.getNickname()
             );
         });

@@ -12,6 +12,8 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
+import org.example.Main;
+import java.util.Random;
 
 public class JanelaPartida {
     private final JFrame frmPartida;
@@ -22,12 +24,21 @@ public class JanelaPartida {
     private final JLabel lblResumoJogador1;
     private final JLabel lblResumoJogador2;
     private final JLabel lblMensagem;
+    private int jogadasJogador1 = 0;
+    private int acertosJogador1 = 0;
+    private int jogadasJogador2 = 0;
+    private int acertosJogador2 = 0;
+    private final Random sorteio = new Random();
+    private final boolean[][] tirosDoComputador =
+        new boolean[Main.NLINHAS_TABULEIRO][Main.NCOLUNAS_TABULEIRO];
 
-    public JanelaPartida(int maxJogadas, JPanel pnlTabuleiroRecebido, String nomeJogador1, String nomeJogador2) {
+    public JanelaPartida(int maxJogadas, org.example.Tabuleiro tabuleiroComputador, String nomeJogador1, String nomeJogador2) {
         this.maxJogadas = maxJogadas;
 
         this.nomeJogador1 = nomeJogador1;
         this.nomeJogador2 = nomeJogador2;
+        TabuleiroSwing pnlTabuleiroAtaque =
+            new TabuleiroSwing(tabuleiroComputador, this::processarJogadaHumana);
         frmPartida = new JFrame("Batalha Naval - Partida");
         frmPartida.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frmPartida.setSize(800, 600);
@@ -63,15 +74,7 @@ public class JanelaPartida {
         pnlResumo.add(lblResumoJogador1);
         pnlResumo.add(lblResumoJogador2);
 
-        if (pnlTabuleiroRecebido == null) {
-            JLabel lblAguardandoTabuleiro = new JLabel(
-                    "O tabuleiro será conectado na integração.",
-                    SwingConstants.CENTER
-            );
-            pnlAreaTabuleiro.add(lblAguardandoTabuleiro, BorderLayout.CENTER);
-        } else {
-            pnlAreaTabuleiro.add(pnlTabuleiroRecebido, BorderLayout.CENTER);
-        }
+        pnlAreaTabuleiro.add(pnlTabuleiroAtaque, BorderLayout.CENTER);
 
         pnlRodape.add(lblMensagem, BorderLayout.CENTER);
         pnlRodape.add(btnFecharPartida, BorderLayout.EAST);
@@ -82,6 +85,102 @@ public class JanelaPartida {
 
         frmPartida.setContentPane(pnlPrincipal);
         frmPartida.setVisible(true);
+    }
+
+    private void processarJogadaHumana(TabuleiroSwing.ResultadoJogada resultado) {
+        if (!resultado.consumiuJogada()) {
+            return;
+        }
+
+        jogadasJogador1++;
+
+        if (resultado.getTipo() == TabuleiroSwing.TipoResultado.ACERTO) {
+            acertosJogador1++;
+        }
+
+        String mensagemJogador =
+            resultado.getTipo() == TabuleiroSwing.TipoResultado.ACERTO
+                    ? "Você acertou uma parte de navio."
+                    : "Você acertou água.";
+
+        boolean computadorAcertou = realizarJogadaComputador();
+
+        String mensagemComputador = computadorAcertou
+                ? "O computador acertou uma parte do seu navio."
+                : "O computador acertou água.";
+
+        if (acertosJogador1 >= resultado.getTotalPartes()
+            || acertosJogador2 >= resultado.getTotalPartes()) {
+
+            String resultadoFinal;
+
+            if (acertosJogador1 > acertosJogador2) {
+                resultadoFinal = "Você venceu!";
+            } else if (acertosJogador1 < acertosJogador2) {
+                resultadoFinal = "O computador venceu!";
+            } else {
+                resultadoFinal = "Empate!";
+            }
+
+            mostrarResultado(
+                resultadoFinal,
+                acertosJogador1,
+                acertosJogador2
+            );
+            return;
+        }
+
+        if (jogadasJogador1 >= maxJogadas
+            && jogadasJogador2 >= maxJogadas) {
+
+        String resultadoFinal;
+
+        if (acertosJogador1 > acertosJogador2) {
+            resultadoFinal = "Você venceu!";
+        } else if (acertosJogador1 < acertosJogador2) {
+            resultadoFinal = "O computador venceu!";
+        } else {
+            resultadoFinal = "Empate!";
+        }
+
+            mostrarResultado(
+                    resultadoFinal,
+                    acertosJogador1,
+                    acertosJogador2
+            );
+            return;
+        }
+
+        atualizarStatus(
+                "Sua vez: escolha uma posição no tabuleiro do computador.",
+                jogadasJogador1,
+                acertosJogador1,
+                jogadasJogador2,
+                acertosJogador2,
+                mensagemJogador + " " + mensagemComputador
+        );
+    }
+
+    private boolean realizarJogadaComputador() {
+        int linha;
+        int coluna;
+
+        do {
+            linha = sorteio.nextInt(Main.NLINHAS_TABULEIRO);
+            coluna = sorteio.nextInt(Main.NCOLUNAS_TABULEIRO);
+        } while (tirosDoComputador[linha][coluna]);
+
+        tirosDoComputador[linha][coluna] = true;
+        jogadasJogador2++;
+
+        boolean acertou =
+                Main.jogador1.getTabuleiro().getMatriz()[linha][coluna] != null;
+
+        if (acertou) {
+            acertosJogador2++;
+        }
+
+        return acertou;
     }
 
     public void atualizarStatus(
