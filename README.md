@@ -24,6 +24,7 @@ grupo: Ianna Flayser, Iarley de Jesus e Letícia Grazielly
 - Java Swing
 - Visual Studio Code (VS Code), utilizado como IDE
 - Git e GitHub para controle de versão e colaboração
+- ChatGPT
 
 ## Compilar e executar no PowerShell
 
