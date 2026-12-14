@@ -5,6 +5,7 @@
 Este projeto implementa uma interface gráfica para o jogo Batalha Naval, desenvolvido como trabalho da disciplina POO1. A interface foi feita em Java Swing e utiliza o código-base fornecido pelo professor.
 
 O jogo permite que uma pessoa jogue contra o computador. A interface foi organizada no pacote `org.example.ui`, separado das classes do modelo.
+grupo: Ianna Flayser, Iarley de Jesus e Letícia Grazielly
 
 ## Funcionalidades
 
