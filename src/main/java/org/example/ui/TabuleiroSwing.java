@@ -17,6 +17,7 @@ import java.util.function.Consumer;
  * Grade clicável para registrar tiros contra o tabuleiro de um adversário.
  * Não altera as classes do modelo original. A matriz recebida é consultada
  * somente para decidir se cada tiro acertou ou errou.
+ * @author Iarley Jesus
  */
 public class TabuleiroSwing extends JPanel {
     public enum TipoResultado { ACERTO, AGUA, REPETIDA, FORA_DO_TABULEIRO, JOGO_ENCERRADO }
