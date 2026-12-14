@@ -38,16 +38,23 @@ public class JanelaPartida {
         JPanel pnlAreaTabuleiro = new JPanel(new BorderLayout());
         JPanel pnlRodape = new JPanel(new BorderLayout(8, 8));
 
-        lblTurno = new JLabel("Aguardando o início da partida", SwingConstants.CENTER);
+        lblTurno = new JLabel(
+            "Sua vez: escolha uma posição no tabuleiro do computador.",
+            SwingConstants.CENTER
+        );
         lblResumoJogador1 = new JLabel(
                 nomeJogador1 + " - jogadas: 0 / " + maxJogadas + " - acertos: 0",
                 SwingConstants.CENTER
         );
+
         lblResumoJogador2 = new JLabel(
-        nomeJogador2 + " - jogadas: 0 / " + maxJogadas + " - acertos: 0",
+                nomeJogador2 + " - jogadas: 0 / " + maxJogadas + " - acertos: 0",
                 SwingConstants.CENTER
         );
-        lblMensagem = new JLabel("Nenhuma jogada registrada.", SwingConstants.CENTER);
+        lblMensagem = new JLabel(
+                "O tabuleiro de ataque será conectado na próxima etapa.",
+                SwingConstants.CENTER
+        );
 
         JButton btnFecharPartida = new JButton("Fechar partida");
         btnFecharPartida.addActionListener(e -> frmPartida.dispose());
@@ -100,14 +107,33 @@ public class JanelaPartida {
         lblMensagem.setText(mensagem);
     }
 
-    public void mostrarResultado(String textoResultado) {
+    public void mostrarResultado(
+        String textoResultado,
+        int acertosJogador1,
+        int acertosJogador2
+    ) {
         JPanel pnlResultado = new JPanel(new BorderLayout(10, 10));
-        JLabel lblResultado = new JLabel(textoResultado, SwingConstants.CENTER);
-        JButton btnFecharResultado = new JButton("Fechar partida");
+        JPanel pnlInformacoes = new JPanel(new GridLayout(3, 1, 5, 5));
 
+        JLabel lblTituloResultado = new JLabel(
+                "Resultado da partida",
+                SwingConstants.CENTER
+        );
+        JLabel lblResultado = new JLabel(textoResultado, SwingConstants.CENTER);
+        JLabel lblPlacar = new JLabel(
+                nomeJogador1 + " - acertos: " + acertosJogador1
+                        + " | " + nomeJogador2 + " - acertos: " + acertosJogador2,
+                SwingConstants.CENTER
+        );
+
+        JButton btnFecharResultado = new JButton("Fechar partida");
         btnFecharResultado.addActionListener(e -> frmPartida.dispose());
 
-        pnlResultado.add(lblResultado, BorderLayout.CENTER);
+        pnlInformacoes.add(lblTituloResultado);
+        pnlInformacoes.add(lblResultado);
+        pnlInformacoes.add(lblPlacar);
+
+        pnlResultado.add(pnlInformacoes, BorderLayout.CENTER);
         pnlResultado.add(btnFecharResultado, BorderLayout.SOUTH);
 
         frmPartida.setContentPane(pnlResultado);
