@@ -1,4 +1,4 @@
-# java-battleship
+# java-Batalha Naval
 
 ## Sobre o projeto
 
