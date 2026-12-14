@@ -110,8 +110,8 @@ public class TabuleiroSwing extends JPanel {
                 btnCasa.setFocusPainted(false);
                 btnCasa.setToolTipText("Linha " + (char) ('A' + r) + ", coluna " + (c + 1));
                 btnCasa.addActionListener(event -> atirar(linha, coluna));
-                btnCasas[r][c] = casa;
-                pnlGrade.add(casa);
+                btnCasas[r][c] = btnCasa;
+                pnlGrade.add(btnCasa);
             }
         }
         return pnlGrade;
