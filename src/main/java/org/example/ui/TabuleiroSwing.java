@@ -52,9 +52,9 @@ public class TabuleiroSwing extends JPanel {
     }
 
     private final Compartimento[][] matrizAlvo;
-    private final JButton[][] casas;
+    private final JButton[][] btnCasas;
     private final boolean[][] tirosFeitos;
-    private final JLabel mensagem;
+    private final JLabel lblMensagem;
     private final Consumer<ResultadoJogada> aoJogar;
     private final int linhas;
     private final int colunas;
@@ -79,42 +79,42 @@ public class TabuleiroSwing extends JPanel {
         this.matrizAlvo = alvo.getMatriz();
         this.linhas = matrizAlvo.length;
         this.colunas = matrizAlvo[0].length;
-        this.casas = new JButton[linhas][colunas];
+        this.btnCasas = new JButton[linhas][colunas];
         this.tirosFeitos = new boolean[linhas][colunas];
-        this.mensagem = new JLabel("Clique em uma casa para disparar.", JLabel.CENTER);
+        this.lblMensagem = new JLabel("Clique em uma casa para disparar.", JLabel.CENTER);
         this.aoJogar = aoJogar == null ? resultado -> { } : aoJogar;
         this.totalPartes = contarPartesNavio();
 
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        JLabel titulo = new JLabel("Tabuleiro de ataque", JLabel.CENTER);
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 18f));
-        add(titulo, BorderLayout.NORTH);
+        JLabel lblTitulo = new JLabel("Tabuleiro de ataque", JLabel.CENTER);
+        lblTitulo.setFont(lblTitulo.getFont().deriveFont(Font.BOLD, 18f));
+        add(lblTitulo, BorderLayout.NORTH);
         add(criarGrade(), BorderLayout.CENTER);
-        mensagem.setFont(mensagem.getFont().deriveFont(Font.PLAIN, 14f));
-        add(mensagem, BorderLayout.SOUTH);
+        lblMensagem.setFont(lblMensagem.getFont().deriveFont(Font.PLAIN, 14f));
+        add(lblMensagem, BorderLayout.SOUTH);
     }
 
     private JPanel criarGrade() {
-        JPanel grade = new JPanel(new GridLayout(linhas + 1, colunas + 1, 2, 2));
-        grade.add(new JLabel("", JLabel.CENTER));
-        for (int c = 0; c < colunas; c++) grade.add(new JLabel(Integer.toString(c + 1), JLabel.CENTER));
+        JPanel pnlGrade = new JPanel(new GridLayout(linhas + 1, colunas + 1, 2, 2));
+        pnlGrade.add(new JLabel("", JLabel.CENTER));
+        for (int c = 0; c < colunas; c++) pnlGrade.add(new JLabel(Integer.toString(c + 1), JLabel.CENTER));
         for (int r = 0; r < linhas; r++) {
-            grade.add(new JLabel(Character.toString((char) ('A' + r)), JLabel.CENTER));
+            pnlGrade.add(new JLabel(Character.toString((char) ('A' + r)), JLabel.CENTER));
             for (int c = 0; c < colunas; c++) {
                 final int linha = r;
                 final int coluna = c;
-                JButton casa = new JButton("·");
-                casa.setBackground(new Color(190, 225, 245));
-                casa.setOpaque(true);
-                casa.setFocusPainted(false);
-                casa.setToolTipText("Linha " + (char) ('A' + r) + ", coluna " + (c + 1));
-                casa.addActionListener(event -> atirar(linha, coluna));
-                casas[r][c] = casa;
-                grade.add(casa);
+                JButton btnCasa = new JButton("·");
+                btnCasa.setBackground(new Color(190, 225, 245));
+                btnCasa.setOpaque(true);
+                btnCasa.setFocusPainted(false);
+                btnCasa.setToolTipText("Linha " + (char) ('A' + r) + ", coluna " + (c + 1));
+                btnCasa.addActionListener(event -> atirar(linha, coluna));
+                btnCasas[r][c] = casa;
+                pnlGrade.add(casa);
             }
         }
-        return grade;
+        return pnlGrade;
     }
 
     /**
@@ -134,34 +134,34 @@ public class TabuleiroSwing extends JPanel {
         } else {
             tirosFeitos[linha][coluna] = true;
             Compartimento compartimento = matrizAlvo[linha][coluna];
-            JButton casa = casas[linha][coluna];
-            casa.setEnabled(false);
+            JButton btnCasa = btnCasas[linha][coluna];
+            btnCasa.setEnabled(false);
             if (compartimento == null) {
                 tipo = TipoResultado.AGUA;
-                casa.setText("○");
-                casa.setBackground(new Color(220, 235, 245));
-                mensagem.setText("Água em " + coordenada(linha, coluna) + ".");
+                btnCasa.setText("○");
+                btnCasa.setBackground(new Color(220, 235, 245));
+                lblMensagem.setText("Água em " + coordenada(linha, coluna) + ".");
             } else {
                 tipo = TipoResultado.ACERTO;
                 simbolo = compartimento.getNavio().getSimbolo();
                 acertos++;
-                casa.setText("✕");
-                casa.setBackground(new Color(245, 150, 145));
-                mensagem.setText("Acertou " + simbolo + " em " + coordenada(linha, coluna)
+                btnCasa.setText("✕");
+                btnCasa.setBackground(new Color(245, 150, 145));
+                lblMensagem.setText("Acertou " + simbolo + " em " + coordenada(linha, coluna)
                         + " — " + acertos + "/" + totalPartes + ".");
                 if (totalPartes > 0 && acertos >= totalPartes) {
                     encerrado = true;
-                    mensagem.setText("Vitória! Toda a frota foi atingida.");
+                    lblMensagem.setText("Vitória! Toda a frota foi atingida.");
                 }
             }
         }
 
         if (tipo == TipoResultado.REPETIDA) {
-            mensagem.setText("Essa casa já recebeu um tiro. Escolha outra.");
+            lblMensagem.setText("Essa casa já recebeu um tiro. Escolha outra.");
         } else if (tipo == TipoResultado.FORA_DO_TABULEIRO) {
-            mensagem.setText("Coordenada fora do tabuleiro.");
+            lblMensagem.setText("Coordenada fora do tabuleiro.");
         } else if (tipo == TipoResultado.JOGO_ENCERRADO) {
-            mensagem.setText("A partida já terminou.");
+            lblMensagem.setText("A partida já terminou.");
         }
 
         ResultadoJogada resultado = new ResultadoJogada(tipo, linha, coluna, simbolo, acertos, totalPartes);
@@ -169,19 +169,19 @@ public class TabuleiroSwing extends JPanel {
         return resultado;
     }
 
-    /** Libera a grade para uma nova partida usando o mesmo modelo de alvo. */
+    /** Libera a pnlGrade para uma nova partida usando o mesmo modelo de alvo. */
     public void reiniciar() {
         acertos = 0;
         encerrado = false;
         for (int r = 0; r < linhas; r++) {
             for (int c = 0; c < colunas; c++) {
                 tirosFeitos[r][c] = false;
-                casas[r][c].setText("·");
-                casas[r][c].setEnabled(true);
-                casas[r][c].setBackground(new Color(190, 225, 245));
+                btnCasas[r][c].setText("·");
+                btnCasas[r][c].setEnabled(true);
+                btnCasas[r][c].setBackground(new Color(190, 225, 245));
             }
         }
-        mensagem.setText("Clique em uma casa para disparar.");
+        lblMensagem.setText("Clique em uma casa para disparar.");
     }
 
     private int contarPartesNavio() {
